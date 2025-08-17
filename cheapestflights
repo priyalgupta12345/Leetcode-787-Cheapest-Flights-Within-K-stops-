@@ -1,0 +1,41 @@
+class Solution {
+public:
+    int findCheapestPrice(int n, vector<vector<int>>& flights, int src, int dst, int k) {
+        priority_queue<pair<int,pair<int,int>>,vector<pair<int,pair<int,int>>>,greater<pair<int,pair<int,int>>>>pq;
+        
+        unordered_map<int, vector<pair<int,int>>> adj;
+        for(int i=0;i<flights.size();i++){
+            int u = flights[i][0];
+            int v=flights[i][1];
+            int cost=flights[i][2];
+            adj[u].push_back(make_pair(v,cost));
+        }
+        pq.push({0,{src,0}});
+        vector<vector<int>> cost(n, vector<int>(k+2, INT_MAX));
+        cost[src][0] = 0;
+        while(!pq.empty()){
+            auto  it=pq.top();
+            int cst=it.first;
+            int curr=it.second.first;
+            int stops=it.second.second;
+            pq.pop();
+            if(curr==dst){
+                return cst;
+            }
+            if(stops>k){
+                continue;
+            }
+            
+            for(auto city:adj[curr]){
+                int nextcity=city.first;
+                int nextcitycost=city.second;
+                if(cst+nextcitycost<cost[nextcity][stops+1]){
+                    cost[nextcity][stops+1]=cst+nextcitycost;
+                    pq.push({cst+nextcitycost,{nextcity,stops+1}});
+                }
+
+            }
+        }
+        return -1;
+    }
+};
